@@ -190,12 +190,6 @@ h2{font-weight:500;font-size:2rem;letter-spacing:-.01em;margin:0 0 28px}
 .spec thead th{border-top:0;color:var(--muted);font-size:.82rem}
 .spec td:last-child{font-weight:600;padding-right:0}
 .spec td{white-space:nowrap}
-.project .note{font-family:var(--sans);font-size:.85rem;line-height:1.5;color:var(--muted)}
-.project .layout{grid-column:1/-1}
-.ms-key{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:4px 24px;margin:12px 0 0;padding:0 0 0 1.4em;font-family:var(--sans);font-size:.85rem;line-height:1.5}
-.ms-key li::marker{color:var(--muted);font-weight:600}
-.ms-num{font-family:var(--sans);font-size:15px;font-weight:600;fill:var(--muted);text-anchor:middle}
-.split{stroke:var(--ink);stroke-width:1.5}
 
 /* Pitch lab */
 .pitch{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"intro view" "ctrl view";gap:8px 44px;align-items:start}
@@ -240,7 +234,6 @@ footer .contact a{color:var(--ink);font-weight:500}
   .portrait{max-width:240px}
   .project{grid-template-columns:minmax(0,1fr);gap:20px}
   .roles li{grid-template-columns:1fr}
-  .ms-key{grid-template-columns:repeat(2,auto);justify-content:start}
   .roles .when{grid-row:auto;grid-column:auto;padding-top:0}
   .numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pitch{grid-template-columns:1fr;grid-template-areas:"intro" "view" "ctrl";gap:18px}
@@ -271,9 +264,6 @@ footer .contact a{color:var(--ink);font-weight:500}
   .project .rt-spot svg{width:180px;height:180px}
   footer .contact{flex-direction:column;gap:10px}
   .tools div{grid-template-columns:1fr;gap:0}
-  .ms-key{grid-template-columns:1fr}
-  .ms-num{font-size:26px}
-  #ms-svg .bartxt{font-size:23px}
   .spec{font-size:.82rem}
   .spec th,.spec td{padding-right:8px}
 }
@@ -375,20 +365,20 @@ footer .contact a{color:var(--ink);font-weight:500}
       <div>
         <h3>Telecentric stereo microscope</h3>
         <p class="kind">Geometrical Optics course, University of Rochester, fall 2025</p>
-        <p>A stereo microscope for inspecting and repairing painting canvas, designed in a team of three. We worked out the first-order layout, then rebuilt it from catalog lenses. That moved the working distance from 155 to 200 mm and the length from 458 to 594 mm, and it still met these requirements:</p>
+        <p>A stereo microscope for inspecting and repairing painting canvas, designed in a team of three. We worked out a first-order layout that is telecentric at the canvas, then rebuilt it from catalog lenses. The main requirements were:</p>
         <table class="spec">
-          <thead><tr><th scope="col">Specification</th><th scope="col">Required</th><th scope="col">Design</th></tr></thead>
+          <thead><tr><th scope="col">Specification</th><th scope="col">Requirement</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Working distance</th><td>≥ 152 mm</td><td>200 mm</td></tr>
-            <tr><th scope="row">Field of view</th><td>≥ 25.4 mm</td><td>25.4 mm</td></tr>
-            <tr><th scope="row">Eye relief</th><td>≥ 15 mm</td><td>22.5 mm</td></tr>
-            <tr><th scope="row">Quarter-wave depth of focus</th><td>≥ 100 µm</td><td>110 µm</td></tr>
-            <tr><th scope="row">Canvas resolved by eye</th><td>50 threads/cm</td><td>280 threads/cm</td></tr>
-            <tr><th scope="row">Canvas resolved by camera</th><td>50 threads/cm</td><td>160 threads/cm</td></tr>
-            <tr><th scope="row">Parts cost, with camera</th><td>≤ $3,000</td><td>$1,966</td></tr>
+            <tr><th scope="row">Working distance</th><td>≥ 152 mm</td></tr>
+            <tr><th scope="row">Field of view</th><td>≥ 25.4 mm</td></tr>
+            <tr><th scope="row">Eye relief</th><td>≥ 15 mm</td></tr>
+            <tr><th scope="row">Quarter-wave depth of focus</th><td>≥ 100 µm</td></tr>
+            <tr><th scope="row">Canvas weave to resolve</th><td>50 threads/cm</td></tr>
+            <tr><th scope="row">Stereo angle</th><td>about 12°</td></tr>
+            <tr><th scope="row">Eye spacing</th><td>50–75 mm</td></tr>
+            <tr><th scope="row">Parts cost</th><td>≤ $3,000</td></tr>
           </tbody>
         </table>
-        <p class="note">These are first-order values. Modeling the catalog lenses in CODE V showed strong spherical aberration, which aplanatic surfaces could correct.</p>
       </div>
       <figure>
         <svg id="tc-svg" role="img" aria-label="Two lens layouts imaging the same object: a telecentric lens with its stop at the rear focal point, and a conventional lens with its stop at the lens"></svg>
@@ -398,18 +388,6 @@ footer .contact a{color:var(--ink);font-weight:500}
         </div>
         <p class="tc-out" id="tc-out"></p>
         <figcaption>Why telecentric: the same object and sensor with the stop in two places. The red bar is where the chief ray lands, which is the size a camera would measure. Move the object out of focus and the telecentric image blurs but keeps its size.</figcaption>
-      </figure>
-      <figure class="layout">
-        <svg id="ms-svg" role="img" aria-label="Scale drawing of the microscope's visual path, from the canvas through the shared objective, beamsplitter, second lens, rhomboid prism, third lens and eyepiece to the eye"></svg>
-        <ol class="ms-key">
-          <li>Shared objective, f = 200 mm</li>
-          <li>Beamsplitter, to the camera</li>
-          <li>Second lens and stop, f = 50 mm</li>
-          <li>Rhomboid prism, for eye spacing</li>
-          <li>Third lens, f = 75 mm</li>
-          <li>Eyepiece, f = 15 mm</li>
-        </ol>
-        <figcaption>One eye's path through the final design, unfolded and drawn to scale. The red chief ray leaves the canvas parallel to the axis, which is what makes it telecentric. The teal rays start at the center of the canvas and leave the eyepiece parallel, so a relaxed eye sees it in focus.</figcaption>
       </figure>
     </article>
   </section>
@@ -919,33 +897,6 @@ footer .contact a{color:var(--ink);font-weight:500}
   }
   sl.addEventListener('input',update);
   update();
-})();
-
-/* Microscope: the final catalog layout, traced paraxially from the focal lengths and spacings in the report (mm) */
-(function(){
-  var svg=document.getElementById('ms-svg'); if(!svg) return;
-  var OX=14, OY=112, W=842, H=204;
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);
-  var L=[{z:200,f:200,r:75},{z:400,f:50,r:12.5},{z:600,f:75,r:37.5},{z:765,f:15,r:7.5}], EYE=787.5;
-  function X(z){ return (OX+z).toFixed(1); } function Y(y){ return (OY-y).toFixed(1); }
-  function ray(y,u,cls){
-    var z=0, p=X(0)+','+Y(y);
-    L.forEach(function(e){ y+=u*(e.z-z); z=e.z; u-=y/e.f; p+=' '+X(z)+','+Y(y); });
-    return '<polyline class="'+cls+'" points="'+p+' '+X(EYE+28)+','+Y(y+u*(EYE+28-z))+'"/>';
-  }
-  var h='<line class="axis" x1="4" y1="'+OY+'" x2="'+(W-4)+'" y2="'+OY+'"/>';
-  L.forEach(function(e){ h+='<ellipse class="glass1" cx="'+X(e.z)+'" cy="'+OY+'" rx="'+(2+e.r*0.07).toFixed(1)+'" ry="'+e.r+'"/>'; });
-  h+='<rect class="glass2" x="'+X(432.5)+'" y="'+Y(7.5)+'" width="15" height="15"/>'+
-     '<line class="split" x1="'+X(280)+'" y1="'+Y(-12.4)+'" x2="'+X(304.75)+'" y2="'+Y(12.4)+'"/>'+
-     '<line class="obj" x1="'+X(0)+'" y1="'+Y(-12.7)+'" x2="'+X(0)+'" y2="'+Y(12.7)+'"/>'+
-     ray(0,0.05,'marg')+ray(0,-0.05,'marg')+ray(12.7,0,'chief')+
-     '<line class="img" x1="'+X(EYE)+'" y1="'+Y(3)+'" x2="'+X(EYE)+'" y2="'+Y(11)+'"/><line class="img" x1="'+X(EYE)+'" y1="'+Y(-3)+'" x2="'+X(EYE)+'" y2="'+Y(-11)+'"/>'+
-     '<text class="bartxt" x="4" y="'+(OY+32)+'">canvas</text><text class="bartxt" x="'+X(EYE)+'" y="'+(OY+32)+'" text-anchor="middle">eye</text>'+
-     '<line class="bar" x1="'+X(0)+'" y1="'+(H-8)+'" x2="'+X(100)+'" y2="'+(H-8)+'"/><text class="bartxt" x="'+X(0)+'" y="'+(H-14)+'">100 mm</text>';
-  [[200,75],[292.4,12.4],[400,12.5],[440,7.5],[600,37.5],[765,7.5]].forEach(function(q,i){
-    h+='<text class="ms-num" x="'+X(q[0])+'" y="'+Y(q[1]+9)+'">'+(i+1)+'</text>';
-  });
-  svg.innerHTML=h;
 })();
 
 /* Pitch lab: point-mass trajectory with drag and Magnus lift */
