@@ -318,7 +318,7 @@ footer .contact a{color:var(--ink);font-weight:500}
         <h3>Kestrova</h3>
         <p class="kind">Optical design and analysis software</p>
         <p>A free, local-first optical design program that works the way Zemax and CODE V do. You enter a lens surface by surface; it traces exact rays, optimizes with constraints and global search, computes MTF, PSF and Seidel aberrations, and tolerances the design with compensators. It opens and saves Zemax and CODE V files and exports STEP and IGES for CAD. Results are checked against closed-form answers, values printed in 18 patents, and two other ray-tracing programs.</p>
-        <p class="meta">Version 0.5, with Windows and macOS installers. <a href="https://github.com/br24563/Kestrova">Code on GitHub</a> · <a href="https://github.com/br24563/Kestrova/releases">Download</a></p>
+        <p class="meta">Version 0.6, with Windows and macOS installers. <a href="https://github.com/br24563/Kestrova">Code on GitHub</a> · <a href="https://github.com/br24563/Kestrova/releases">Download</a></p>
       </div>
       <figure class="rt">
         <svg id="rt-side" role="img" aria-label="Side view of rays traced through a cemented achromatic doublet to the image plane"></svg>
@@ -1029,7 +1029,7 @@ footer .contact a{color:var(--ink);font-weight:500}
 
   /* Step into the box: random pitches at real speed, called before the answer is drawn */
   var gTxt=el('pl-game-txt'), gStart=el('pl-box'), gBall=el('pl-ball'), gStrike=el('pl-strike'), gNext=el('pl-next'), gLeave=el('pl-leave');
-  var pitchEl=cv.closest('.pitch'), best=0, streak=0, NAMES={FF:'four-seam',SI:'sinker',CH:'changeup',SL:'slider',CU:'curveball'};
+  var pitchEl=cv.closest('.pitch'), best=0, streak=0, alike=0, lastCall=Math.random()<.5, NAMES={FF:'four-seam',SI:'sinker',CH:'changeup',SL:'slider',CU:'curveball'};
   try{ best=parseInt(localStorage.getItem('pl-best'),10)||0; }catch(_){}
   function miss(x,z){                            /* feet outside the zone (negative: inside), and which edge is nearest */
     var e=[[Math.abs(x)-.708-RB,'wide'],[1.5-RB-z,'low'],[z-3.5-RB,'high']];
@@ -1037,7 +1037,10 @@ footer .contact a{color:var(--ink);font-weight:500}
   }
   function rnd(a,b){ return a+Math.random()*(b-a); }
   function deal(){
-    var ks=Object.keys(PRE), k=ks[Math.floor(Math.random()*ks.length)], b=PRE[k], strike=Math.random()<.5, x, z, m;
+    var ks=Object.keys(PRE), k=ks[Math.floor(Math.random()*ks.length)], b=PRE[k], x, z, m;
+    /* an even split, but a third repeat makes another less likely, so long runs stay rare */
+    var strike=Math.random()<(alike<3?.5:alike<5?.35:.15) ? lastCall : !lastCall;
+    alike=strike===lastCall?alike+1:1; lastCall=strike;
     do { x=rnd(-1.6,1.6); z=rnd(.8,4.3); m=miss(x,z)[0]; } while(strike ? (m>-.08||m<-.6) : (m<.08||m>.55));   /* near the edges, never a coin flip */
     var p={v:Math.round(b.v+rnd(-2,2)), s:Math.round(b.s+rnd(-150,150)), t:hand>0?b.t:(48-b.t)%48, e:b.e}, keep=tgt;
     tgt=[x,z]; cur=compute(p); tgt=keep;
