@@ -126,6 +126,32 @@ h2{font-weight:500;font-size:2rem;letter-spacing:-.01em;margin:0 0 28px}
 .roles .role{font-weight:600}
 .roles .org{color:var(--muted)}
 .roles .when{font-family:var(--sans);font-size:.92rem;color:var(--muted);white-space:nowrap;grid-row:1/3;grid-column:2;align-self:start;padding-top:3px}
+.roles .did{grid-column:1;margin:6px 0 0;max-width:64ch;font-size:1.02rem;line-height:1.55}
+.tools-h{font-weight:600;font-size:1.3rem;margin:36px 0 12px}
+.tools{margin:0}
+.tools div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 24px;padding:10px 0;border-top:1px solid var(--rule)}
+.tools dt{font-family:var(--sans);font-size:.92rem;font-weight:500;color:var(--muted);padding-top:3px}
+.tools dd{margin:0}
+
+/* Beam down the right-hand margin */
+#beam{position:absolute;top:0;left:100%;pointer-events:none;overflow:visible}
+#beam .halo{fill:none;stroke-width:6;opacity:.12}
+#beam .core{fill:none;stroke-width:1.6}
+#beam.slim .halo{display:none}
+#beam.slim .core{stroke-width:1.2}
+#beam .optic{fill:var(--glass-fill);stroke:var(--glass);stroke-width:1;fill-opacity:.75}
+#beam .focus{opacity:0;transition:opacity .4s}
+#beam.arrived .focus{opacity:1}
+:root{--white-light:#7C8791}
+:root[data-theme="dark"]{--white-light:#F2F4F0}
+:root[data-theme="dark"] #beam .halo{opacity:.22}
+@media print{#beam{display:none}}
+
+/* Numbers */
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px;margin:0;padding:32px 0;border-bottom:1px solid var(--rule)}
+.numbers div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.numbers dd{margin:0 0 4px;font-size:1.9rem;font-weight:600;line-height:1.15;letter-spacing:-.01em}
+.numbers dt{font-family:var(--sans);font-size:.85rem;line-height:1.45;color:var(--muted);max-width:26ch}
 
 .readout{display:block;margin-top:8px;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
 .readout.nulled{color:var(--glass)}
@@ -163,6 +189,13 @@ h2{font-weight:500;font-size:2rem;letter-spacing:-.01em;margin:0 0 28px}
 .pitch canvas{display:block;width:100%;aspect-ratio:440/420;border:1px solid var(--rule);border-radius:6px;background:var(--panel);cursor:crosshair;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .pitch canvas:focus-visible{outline:2px solid var(--fringe);outline-offset:3px}
 .pitch figcaption{font-family:var(--sans);font-size:.82rem;color:var(--muted);margin-top:10px}
+.pl-game{margin:12px 0 14px;font-family:var(--sans)}
+.pl-game p{font-size:.92rem;line-height:1.45;margin:0 0 10px;min-height:2.9em;font-variant-numeric:tabular-nums}
+.pl-game .presets{margin:0}
+.pl-game .chip:disabled{opacity:.4;cursor:default}
+.pl-game .quiet{border-color:transparent;color:var(--muted);margin-left:auto}
+.pl-game .quiet:hover{border-color:var(--rule);color:var(--ink)}
+.pitch.in-box canvas{cursor:default}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .presets.hand{margin-bottom:10px}
 .pl-controls .rt-controls{margin:8px 0}
@@ -187,9 +220,10 @@ footer .contact a{color:var(--ink);font-weight:500}
   .fringes figcaption{text-align:center;margin-left:auto;margin-right:auto}
   .about .bio{grid-template-columns:1fr;gap:28px}
   .portrait{max-width:240px}
-  .project{grid-template-columns:1fr;gap:20px}
+  .project{grid-template-columns:minmax(0,1fr);gap:20px}
   .roles li{grid-template-columns:1fr}
   .roles .when{grid-row:auto;grid-column:auto;padding-top:0}
+  .numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pitch{grid-template-columns:1fr;grid-template-areas:"intro" "view" "ctrl";gap:18px}
 }
 @media (max-width:480px){
@@ -217,11 +251,13 @@ footer .contact a{color:var(--ink);font-weight:500}
   .rt-spot{flex-direction:column;align-items:flex-start;gap:10px}
   .project .rt-spot svg{width:180px;height:180px}
   footer .contact{flex-direction:column;gap:10px}
+  .tools div{grid-template-columns:1fr;gap:0}
 }
 </style>
 </head>
 <body>
 <main class="wrap">
+  <svg id="beam" aria-hidden="true" focusable="false"></svg>
   <nav class="top" aria-label="Sections">
     <div class="links">
       <a href="#about">About</a>
@@ -236,7 +272,7 @@ footer .contact a{color:var(--ink);font-weight:500}
   <header class="hero">
     <div>
       <h1>Brendan Ryan</h1>
-      <p class="lede">Optical engineering student at the University of Rochester. Optical systems intern at Optimax Systems.</p>
+      <p class="lede">Optical engineering student at the University of Rochester. Optical systems intern at Optimax Systems, returning for summer 2027.</p>
       <div class="actions">
         <a class="btn primary" href="Resume.pdf">Resume (PDF)</a>
         <a class="btn" href="mailto:brendan@moosepass.com">Email me</a>
@@ -253,6 +289,13 @@ footer .contact a{color:var(--ink);font-weight:500}
       <figcaption>A simulated Fizeau interferogram of a part that's out of alignment. Steer the tilt with your cursor until the bullseye is centered, click the disc to clamp it (or just drag on a touchscreen), then turn the focus until the rings open up into one fringe.<span id="fringe-readout" class="readout"></span><span id="fringe-live" class="sr" aria-live="polite"></span><span class="fz-row"><button class="chip" id="fz-new" type="button">New setup</button></span></figcaption>
     </figure>
   </header>
+
+  <dl class="numbers" aria-label="In numbers">
+    <div><dt>less shot-to-shot variation on a cleanroom interferometer at Optimax</dt><dd>40%</dd></div>
+    <div><dt>optical materials in GlassMatch, each traced to its source</dt><dd>2,959</dd></div>
+    <div><dt>patents whose published values Kestrova is checked against</dt><dd>18</dd></div>
+    <div><dt>seasons pitching for Rochester</dt><dd>2</dd></div>
+  </dl>
 
   <section class="about" id="about" aria-labelledby="about-h">
     <h2 id="about-h">About</h2>
@@ -274,8 +317,8 @@ footer .contact a{color:var(--ink);font-weight:500}
       <div>
         <h3>Kestrova</h3>
         <p class="kind">Optical design and analysis software</p>
-        <p>A free, local-first optical design program that works the way Zemax and CODE V do. You enter a lens surface by surface; it traces exact rays, optimizes with constraints and global search, computes MTF, PSF and Seidel aberrations, and tolerances the design with compensators. It opens and saves Zemax and CODE V files and exports STEP and IGES for CAD. Every result is checked against an independent reference, such as a published design or a closed-form answer.</p>
-        <p class="meta">Version 0.4, with Windows and macOS installers. <a href="https://github.com/br24563/Kestrova">Code on GitHub</a> · <a href="https://github.com/br24563/Kestrova/releases">Download</a></p>
+        <p>A free, local-first optical design program that works the way Zemax and CODE V do. You enter a lens surface by surface; it traces exact rays, optimizes with constraints and global search, computes MTF, PSF and Seidel aberrations, and tolerances the design with compensators. It opens and saves Zemax and CODE V files and exports STEP and IGES for CAD. Results are checked against closed-form answers, values printed in 18 patents, and two other ray-tracing programs.</p>
+        <p class="meta">Version 0.5, with Windows and macOS installers. <a href="https://github.com/br24563/Kestrova">Code on GitHub</a> · <a href="https://github.com/br24563/Kestrova/releases">Download</a></p>
       </div>
       <figure class="rt">
         <svg id="rt-side" role="img" aria-label="Side view of rays traced through a cemented achromatic doublet to the image plane"></svg>
@@ -326,10 +369,20 @@ footer .contact a{color:var(--ink);font-weight:500}
     <h2 id="pitch-h">Pitch lab</h2>
     <div class="pitch">
       <div class="intro">
-        <p>I pitched for Rochester for two seasons and now work on the team's Trackman and video analysis. This is the physics behind those numbers: pick a pitch, change its velocity and spin, and watch where it ends up.</p>
+        <p>I pitched for Rochester for two seasons and now work on the team's Trackman and video analysis. This is the physics behind those numbers: pick a pitch, change its velocity and spin, and watch where it ends up. Or step into the box and call balls and strikes at real speed.</p>
       </div>
       <figure>
         <canvas id="pl-view" role="img" aria-label="Catcher's view of a simulated pitch crossing the strike zone. Click, drag, or use arrow keys to move where the pitch crosses the plate."></canvas>
+        <div class="pl-game" id="pl-game">
+          <p id="pl-game-txt" aria-live="polite">Think you have an eye for the zone? One pitch at a time, full speed.</p>
+          <div class="presets">
+            <button class="chip" id="pl-box" type="button">Step into the box</button>
+            <button class="chip" id="pl-ball" type="button" hidden>Ball</button>
+            <button class="chip" id="pl-strike" type="button" hidden>Strike</button>
+            <button class="chip" id="pl-next" type="button" hidden>Next pitch</button>
+            <button class="chip quiet" id="pl-leave" type="button" hidden>Leave the box</button>
+          </div>
+        </div>
         <figcaption>Catcher's view of a <span id="pl-hand-txt">right-handed</span> pitcher, in slow motion. Click or drag anywhere in the view to move the pitch's location. The dashed circle is where the same throw would cross with no spin, so the gap between it and the ball is the spin-induced break.</figcaption>
       </figure>
       <div class="pl-controls">
@@ -359,13 +412,20 @@ footer .contact a{color:var(--ink);font-weight:500}
   <section id="experience" aria-labelledby="exp-h">
     <h2 id="exp-h">Experience</h2>
     <ul class="roles">
-      <li><span class="role">Optical Systems Intern</span><span class="org">Optimax Systems, Ontario, NY</span><span class="when">Aug 2026 – present</span></li>
-      <li><span class="role">Analytics Assistant, Varsity Baseball</span><span class="org">University of Rochester</span><span class="when">Oct 2026 – present</span></li>
-      <li><span class="role">Independent Study Researcher</span><span class="org">University of Rochester, Prof. Gerald Gamm</span><span class="when">Sep 2025 – present</span></li>
-      <li><span class="role">Systems Test Engineer Intern</span><span class="org">Stealth AI startup, Bellevue, WA</span><span class="when">Jun – Jul 2026</span></li>
-      <li><span class="role">Powder Coat Processor</span><span class="org">Technical Glass Products, Snoqualmie, WA</span><span class="when">May – Aug 2025</span></li>
-      <li><span class="role">Pitcher, Varsity Baseball</span><span class="org">University of Rochester</span><span class="when">Aug 2024 – Oct 2026</span></li>
+      <li><span class="role">Optical Systems Intern</span><span class="org">Optimax Systems, Ontario, NY</span><span class="when">Aug 2026 – present</span><p class="did">Assemble and align precision optical systems in cleanrooms with active and passive alignment. Tested 6 mesh screens to reduce airflow turbulence on an interferometer, cutting mean RMS wavefront error 18% and shot-to-shot variation 40%. Designed tooling, clamp holders, a transmission sphere assembly and a multi-optic alignment stage in SolidWorks. Returning for summer 2027.</p></li>
+      <li><span class="role">Analytics Assistant, Varsity Baseball</span><span class="org">University of Rochester</span><span class="when">Oct 2026 – present</span><p class="did">Analyze Trackman pitch-tracking data and video to help the coaching staff develop players.</p></li>
+      <li><span class="role">Independent Study Researcher</span><span class="org">University of Rochester, Prof. Gerald Gamm</span><span class="when">Sep 2025 – present</span><p class="did">Compile biographical data on 1,000+ state legislators and analyze 50+ roll-call votes and amendments from historical journals for an academic research paper.</p></li>
+      <li><span class="role">Systems Test Engineer Intern</span><span class="org">Stealth AI startup, Bellevue, WA</span><span class="when">Jun – Jul 2026</span><p class="did">Designed and ran hardware and system-level tests under real-world conditions, then presented the results and engineering recommendations in a technical briefing.</p></li>
+      <li><span class="role">Powder Coat Processor</span><span class="org">Technical Glass Products, Snoqualmie, WA</span><span class="when">May – Aug 2025</span><p class="did">Inspected coating integrity on fire-rated frames, doors and windows.</p></li>
+      <li><span class="role">Pitcher, Varsity Baseball</span><span class="org">University of Rochester</span><span class="when">Aug 2024 – Oct 2026</span><p class="did">Pitched two NCAA Division III seasons alongside a full optical engineering course load.</p></li>
     </ul>
+    <h3 class="tools-h">Instruments and tools</h3>
+    <dl class="tools">
+      <div><dt>Instruments</dt><dd>Zygo HD Verifire, ZeGage, Optikos LensCheck</dd></div>
+      <div><dt>Measurements</dt><dd>Transmitted wavefront, encircled energy, polarization purity</dd></div>
+      <div><dt>Design</dt><dd>SolidWorks, GD&amp;T, tooling design, ray tracing</dd></div>
+      <div><dt>Analysis</dt><dd>MATLAB, ImageJ, Excel</dd></div>
+    </dl>
   </section>
 
   <footer id="contact">
@@ -375,11 +435,86 @@ footer .contact a{color:var(--ink);font-weight:500}
       <a href="https://www.linkedin.com/in/brendan-ryan-1a1436345/">LinkedIn</a>
       <a href="Resume.pdf">Resume (PDF)</a>
     </div>
-    <p>Rochester, NY</p>
+    <p>Rochester, NY. Returning to Optimax for summer 2027.</p>
   </footer>
 </main>
 
 <script>
+/* A ray of white light down the margin. A thin wedge bends it at each section line, a prism pair
+   splits it into parallel F, d and C rays at Projects, and a lens brings them to one focus at Contact.
+   Not to scale: the angles and the dispersion are exaggerated. */
+(function(){
+  var svg=document.getElementById('beam'), main=svg&&svg.parentNode; if(!svg) return;
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ids=['about','projects','pitch','experience','contact'];
+  var els=ids.map(function(i){ return document.getElementById(i); });
+  if(els.some(function(e){ return !e; })) return;
+  var clip=null, H=0, yf=0, head=0, raf=0, last=0, key='';
+  function f1(v){ return v.toFixed(1); }
+  function line(pts,color){
+    var q=pts.map(function(a){ return f1(a[0])+','+f1(a[1]); }).join(' ');
+    return '<polyline class="halo" style="stroke:var('+color+')" points="'+q+'"/><polyline class="core" style="stroke:var('+color+')" points="'+q+'"/>';
+  }
+  function build(){
+    var box=main.getBoundingClientRect(), pad=parseFloat(getComputedStyle(main).paddingRight)||0;
+    var G=Math.min(110, document.documentElement.clientWidth-(box.right-pad));      /* clear margin beside the text */
+    var ys=els.map(function(e){ return e.getBoundingClientRect().top-box.top; });
+    H=box.height;
+    var k=[G,H].concat(ys).map(Math.round).join(); if(k===key) return; key=k;
+    var mid=G*0.54, A=Math.min(G*0.2,20), S=G<40?G*0.2:Math.min(G*0.12,9);                      /* centre line, swing, ray spacing */
+    var w=Math.min(G*0.36,24), h=Math.max(5,w*0.42);                                 /* optic half-width, half-height */
+    var gap=Math.min(130,(ys[2]-ys[1])*0.3), L=mid-A*0.6, R=mid+A*0.6;
+    var optics='';
+    function wedge(x,y,base){                                                        /* a prism bends light toward its base */
+      optics+='<polygon class="optic" points="'+f1(x+base*w)+','+f1(y-h)+' '+f1(x+base*w)+','+f1(y+h)+' '+f1(x-base*w)+','+f1(y)+'"/>';
+    }
+    /* white light: in at the top, bent left at About, right again at Projects */
+    var white=[[L,0],[R,ys[0]],[L,ys[1]]];
+    wedge(R,ys[0],-1);
+    /* prism pair: the first spreads the colours (blue bends most), the second makes them parallel */
+    var y2=ys[1]+gap, xd=mid+A*0.2;
+    wedge(L,ys[1],1); wedge(xd,y2,-1);
+    var x3=R, x4=L;
+    wedge(x3,ys[2],-1); wedge(x4,ys[3],1);
+    /* lens: parallel rays meet where the ray through its centre lands */
+    var yl=ys[4], fl=Math.min(120,(H-yl)*0.62), xl=mid, slope=(xl-x4)/(yl-ys[3]), xf=xl+slope*fl;
+    yf=yl+fl;
+    optics+='<ellipse class="optic" cx="'+f1(xl)+'" cy="'+f1(yl)+'" rx="'+f1(w)+'" ry="'+f1(h*0.9)+'"/>';
+    var rays='';
+    [['--wl-f',1],['--wl-d',0],['--wl-c',-1]].forEach(function(c){
+      var o=c[1]*S;
+      rays+=line([[L,ys[1]],[xd+o,y2],[x3+o,ys[2]],[x4+o,ys[3]],[xl+o,yl],[xf,yf]],c[0]);
+    });
+    svg.setAttribute('width',f1(G)); svg.setAttribute('height',f1(H)); svg.setAttribute('viewBox','0 0 '+f1(G)+' '+f1(H));
+    svg.style.marginLeft=-pad+'px'; svg.classList.toggle('slim',G<40);
+    svg.innerHTML='<defs><clipPath id="beam-clip"><rect x="-10" y="0" width="'+f1(G+20)+'" height="0"/></clipPath></defs>'+
+      optics+'<g clip-path="url(#beam-clip)">'+line(white,'--white-light')+rays+'</g>'+
+      '<g class="focus"><circle cx="'+f1(xf)+'" cy="'+f1(yf)+'" r="'+f1(Math.min(9,G*0.4))+'" style="fill:var(--white-light);opacity:.25"/><circle cx="'+f1(xf)+'" cy="'+f1(yf)+'" r="3.2" style="fill:var(--white-light)"/></g>';
+    clip=svg.querySelector('#beam-clip rect');
+    if(still) head=yf;
+    paint(); kick();
+  }
+  /* the tip sits a little past mid-screen, and reaches the focus exactly when the page runs out */
+  function want(){
+    if(still) return yf;
+    var vh=window.innerHeight, max=document.documentElement.scrollHeight-vh;
+    var p=max>0?Math.min(1,Math.max(0,window.scrollY/max)):1, end=Math.max(0,1-(max-window.scrollY)/(vh*0.5));
+    var y=window.scrollY+vh*0.6; return p>=0.999?yf:Math.min(yf,y+(yf-y)*end*end);
+  }
+  function paint(){ if(!clip) return; clip.setAttribute('height',f1(Math.max(0,head))); svg.classList.toggle('arrived',head>=yf-2); }
+  function step(now){
+    var d=want()-head, dt=last?Math.max(0,now-last):16; last=now;
+    if(Math.abs(d)<0.6){ head+=d; raf=0; last=0; paint(); return; }
+    head+=d*(1-Math.exp(-dt/95)); paint(); raf=requestAnimationFrame(step);
+  }
+  function kick(){ if(!raf) raf=requestAnimationFrame(step); }
+  build();
+  window.addEventListener('scroll',kick,{passive:true});
+  window.addEventListener('resize',function(){ build(); kick(); });
+  window.addEventListener('load',build);
+  if('ResizeObserver' in window) new ResizeObserver(build).observe(main);
+})();
+
 /* Lights toggle */
 (function(){
   var b=document.getElementById('lights'), root=document.documentElement; if(!b) return;
@@ -789,7 +924,7 @@ footer .contact a{color:var(--ink);font-weight:500}
   var refs={}; Object.keys(PRE).forEach(function(k){ var r=compute(PRE[k]); refs[k]=[r.hb,r.ivb]; });
 
   /* catcher's-view perspective */
-  var CAMY=-8, FL=880, CX=W/2, Y0=130;
+  var CAMY=-8, FL=780, CX=W/2, Y0=150;
   function pr(x,y,z){ var d=y-CAMY; return [CX+FL*x/d, Y0-FL*(z-ZC)/d, FL/d]; }
   var col={};
   function colors(){
@@ -808,7 +943,7 @@ footer .contact a{color:var(--ink);font-weight:500}
     pts.forEach(function(q,i){ var s=pr(q[0],q[1],q[2]); if(i) ctx.lineTo(s[0],s[1]); else ctx.moveTo(s[0],s[1]); });
     if(close) ctx.closePath();
   }
-  var cur=null, frac=1, raf=0;
+  var cur=null, frac=1, raf=0, game=null;
   function draw(fr){
     if(!cur) return;
     ctx.clearRect(0,0,W,H);
@@ -820,12 +955,22 @@ footer .contact a{color:var(--ink);font-weight:500}
     /* plate */
     ctx.fillStyle=col.paper; ctx.strokeStyle=col.ink;
     path([[-.708,YP,0],[.708,YP,0],[.708,.708,0],[0,0,0],[-.708,.708,0]],true); ctx.fill(); ctx.stroke();
+    var hide=game && game.phase!=='called';     /* until the call: no trail, no answer, and the zone only before release */
     /* strike zone */
+    if(!hide || game.phase==='set'){
     ctx.strokeStyle=col.rule;
     [-.236,.236].forEach(function(x){ path([[x,YP,1.5],[x,YP,3.5]]); ctx.stroke(); });
     [2.167,2.833].forEach(function(z){ path([[-.708,YP,z],[.708,YP,z]]); ctx.stroke(); });
     ctx.strokeStyle=col.ink; ctx.lineWidth=1.5;
     path([[-.708,YP,1.5],[.708,YP,1.5],[.708,YP,3.5],[-.708,YP,3.5]],true); ctx.stroke();
+    }
+    if(hide){
+      if(game.phase==='wait') return;            /* already in the mitt */
+      var q=cur.real.pts, j=Math.min(q.length-1,Math.floor(fr*(q.length-1))), o=pr(q[j][0],q[j][1],q[j][2]);
+      ctx.fillStyle=col.fringe; ctx.beginPath(); ctx.arc(o[0],o[1],Math.max(1.6,RB*o[2]),0,6.2832); ctx.fill();
+      ctx.strokeStyle=col.ink; ctx.lineWidth=1; ctx.stroke();
+      return;
+    }
     /* the same pitch with no spin */
     ctx.strokeStyle=col.muted; ctx.lineWidth=1; ctx.setLineDash([4,4]);
     path(cur.ghost.pts.filter(function(_,i,a){ return i%8===0||i===a.length-1; })); ctx.stroke();
@@ -881,22 +1026,89 @@ footer .contact a{color:var(--ink);font-weight:500}
     if(centerBtn) centerBtn.hidden=!tgt[0] && tgt[1]===ZC;
     drawPlot();
   }
+
+  /* Step into the box: random pitches at real speed, called before the answer is drawn */
+  var gTxt=el('pl-game-txt'), gStart=el('pl-box'), gBall=el('pl-ball'), gStrike=el('pl-strike'), gNext=el('pl-next'), gLeave=el('pl-leave');
+  var pitchEl=cv.closest('.pitch'), best=0, streak=0, NAMES={FF:'four-seam',SI:'sinker',CH:'changeup',SL:'slider',CU:'curveball'};
+  try{ best=parseInt(localStorage.getItem('pl-best'),10)||0; }catch(_){}
+  function miss(x,z){                            /* feet outside the zone (negative: inside), and which edge is nearest */
+    var e=[[Math.abs(x)-.708-RB,'wide'],[1.5-RB-z,'low'],[z-3.5-RB,'high']];
+    return e.reduce(function(a,b){ return b[0]>a[0]?b:a; });
+  }
+  function rnd(a,b){ return a+Math.random()*(b-a); }
+  function deal(){
+    var ks=Object.keys(PRE), k=ks[Math.floor(Math.random()*ks.length)], b=PRE[k], strike=Math.random()<.5, x, z, m;
+    do { x=rnd(-1.6,1.6); z=rnd(.8,4.3); m=miss(x,z)[0]; } while(strike ? (m>-.08||m<-.6) : (m<.08||m>.55));   /* near the edges, never a coin flip */
+    var p={v:Math.round(b.v+rnd(-2,2)), s:Math.round(b.s+rnd(-150,150)), t:hand>0?b.t:(48-b.t)%48, e:b.e}, keep=tgt;
+    tgt=[x,z]; cur=compute(p); tgt=keep;
+    game={phase:'set', kind:k, v:p.v, strike:strike, m:miss(x,z)};
+  }
+  function buttons(calling){
+    gStart.hidden=!!game; gLeave.hidden=!game;
+    gBall.hidden=gStrike.hidden=!game||!calling; gNext.hidden=!game||calling;
+    gBall.disabled=gStrike.disabled=!!game&&game.phase==='set';
+    pitchEl.classList.toggle('in-box',!!game);
+  }
+  function pitchIn(){
+    cancelAnimationFrame(raf); deal(); buttons(true);
+    gTxt.textContent='Here it comes. Keep the zone in your head.';
+    frac=0; draw(0);
+    var g=game, t0=performance.now(), SET=1100, dur=cur.real.t*1000;
+    (function step(now){
+      if(game!==g||g.phase==='called') return;
+      var t=now-t0-SET;
+      if(t>=0 && g.phase==='set'){ g.phase='flight'; buttons(true); gBall.focus({preventScroll:true}); }
+      if(t>=dur){ g.phase='wait'; frac=1; draw(1); gTxt.textContent='Ball or strike?'; return; }
+      frac=Math.max(0,t/dur); draw(frac); raf=requestAnimationFrame(step);
+    })(t0);
+  }
+  function call(strike){
+    if(!game||(game.phase!=='flight'&&game.phase!=='wait')) return;
+    cancelAnimationFrame(raf);
+    var right=strike===game.strike, inches=Math.abs(game.m[0]*12).toFixed(1);
+    streak=right?streak+1:0;
+    if(streak>best){ best=streak; try{ localStorage.setItem('pl-best',best); }catch(_){} }
+    game.phase='called'; game.at=performance.now(); frac=1; draw(1);
+    gTxt.textContent=(right?'Good eye. ':'Missed it. ')+(game.strike?'Strike':'Ball')+': a'+(game.v>=80&&game.v<90?'n ':' ')+game.v+' mph '+NAMES[game.kind]+', '+
+      (game.strike?'in the zone by '+inches+' in':inches+' in '+(game.m[1]==='wide'?'off the plate':'too '+game.m[1]))+'. Streak '+streak+', best '+best+'.';
+    buttons(false); gNext.focus({preventScroll:true});
+  }
+  function leave(){
+    if(!game) return;
+    cancelAnimationFrame(raf); game=null; streak=0; buttons(false);
+    gTxt.textContent='Back to the lab.'+(best?' Your best streak is '+best+'.':'');
+    refresh(); frac=1; draw(1);
+  }
+  gStart.addEventListener('click',function(){ streak=0; pitchIn(); });
+  gNext.addEventListener('click',function(){ if(performance.now()-game.at>350) pitchIn(); });   /* a double-click on the call must not skip the answer */
+  gBall.addEventListener('click',function(){ call(false); });
+  gStrike.addEventListener('click',function(){ call(true); });
+  gLeave.addEventListener('click',function(){ leave(); gStart.focus({preventScroll:true}); });
+  cv.parentNode.addEventListener('keydown',function(e){
+    if(!game||e.ctrlKey||e.metaKey||e.altKey) return;
+    var k=e.key.toLowerCase();
+    if(k==='b') call(false); else if(k==='s') call(true); else if(k==='n'&&game.phase==='called') pitchIn();
+    else if(k==='escape'){ leave(); gStart.focus({preventScroll:true}); }
+  });
+
   function mark(k){ chips.forEach(function(c){ c.setAttribute('aria-pressed',c.getAttribute('data-p')===k?'true':'false'); }); }
   [inV,inS,inT,inE].forEach(function(inp){
-    inp.addEventListener('input',function(){ mark(null); cancelAnimationFrame(raf); refresh(); frac=1; draw(1); });
+    inp.addEventListener('input',function(){ leave(); mark(null); cancelAnimationFrame(raf); refresh(); frac=1; draw(1); });
     inp.addEventListener('change',animate);
   });
   chips.forEach(function(c){
     c.addEventListener('click',function(){
+      leave();
       var k=c.getAttribute('data-p'), p=PRE[k];
       inV.value=p.v; inS.value=p.s; inT.value=hand>0?p.t:(48-p.t)%48; inE.value=p.e;
       mark(k); refresh(); animate();
     });
   });
-  if(throwBtn) throwBtn.addEventListener('click',animate);
+  if(throwBtn) throwBtn.addEventListener('click',function(){ leave(); animate(); });
   hands.forEach(function(b){
     b.addEventListener('click',function(){
       var h=+b.getAttribute('data-h'); if(h===hand) return;
+      leave();
       hand=h; REL[0]=-1.5*hand;                       /* mirror the whole pitch */
       inT.value=(48-inT.value)%48; tgt[0]=-tgt[0];
       hands.forEach(function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); });
@@ -917,7 +1129,7 @@ footer .contact a{color:var(--ink);font-weight:500}
   }
   var aiming=false;
   cv.addEventListener('pointerdown',function(e){
-    if(e.pointerType==='mouse' && e.button!==0) return;
+    if(game||(e.pointerType==='mouse' && e.button!==0)) return;
     aiming=true; try{ cv.setPointerCapture(e.pointerId); }catch(_){}
     aimAt(e,false);
   });
@@ -927,16 +1139,16 @@ footer .contact a{color:var(--ink);font-weight:500}
   cv.tabIndex=0;
   cv.addEventListener('keydown',function(e){
     var k={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];
-    if(!k) return; e.preventDefault(); setTarget(tgt[0]+k[0],tgt[1]+k[1],false);
+    if(!k||game) return; e.preventDefault(); setTarget(tgt[0]+k[0],tgt[1]+k[1],false);
   });
-  cv.addEventListener('keyup',function(e){ if(e.key.indexOf('Arrow')===0) animate(); });
-  if(centerBtn) centerBtn.addEventListener('click',function(){ setTarget(0,ZC,true); });
+  cv.addEventListener('keyup',function(e){ if(!game && e.key.indexOf('Arrow')===0) animate(); });
+  if(centerBtn) centerBtn.addEventListener('click',function(){ leave(); setTarget(0,ZC,true); });
   document.addEventListener('themechange',function(){ colors(); draw(frac); });
   window.addEventListener('resize',size);
 
   colors(); mark('FF'); refresh(); size();
   if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(e){ if(e[0].isIntersecting){ io.disconnect(); animate(); } },{threshold:.6});
+    var io=new IntersectionObserver(function(e){ if(e[0].isIntersecting){ io.disconnect(); if(!game) animate(); } },{threshold:.6});
     io.observe(cv);
   }
 })();
